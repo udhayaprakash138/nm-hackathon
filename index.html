@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnLog — Student Activity Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── RESET & BASE ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --cream:   #f5f0e8;
+      --paper:   #fdfaf4;
+      --tan:     #e8dfc8;
+      --ink:     #1a1510;
+      --ink2:    #4a4035;
+      --muted:   #9a8e7e;
+      --rule:    #d6ccb8;
+      --green:   #2d6a4f;
+      --green-l: #d8f0e4;
+      --orange:  #c1440e;
+      --orange-l:#fde8e0;
+      --gold:    #b8860b;
+      --shadow:  rgba(26,21,16,.10);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      /* subtle lined-paper texture via repeating gradient */
+      background-image:
+        repeating-linear-gradient(
+          180deg,
+          transparent,
+          transparent 31px,
+          var(--rule) 31px,
+          var(--rule) 32px
+        );
+      background-attachment: fixed;
+    }
+
+    /* ── NAV ──────────────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: var(--paper);
+      border-bottom: 2px solid var(--ink);
+      box-shadow: 0 3px 0 var(--tan);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 1.5rem;
+      letter-spacing: -.01em;
+      color: var(--ink);
+      display: flex; align-items: baseline; gap: 2px;
+    }
+    .logo-dot { color: var(--orange); font-size: 2rem; line-height: 0; position: relative; top: 6px; }
+
+    .nav-links { display: flex; gap: 4px; }
+
+    .nav-btn {
+      background: none; border: 2px solid transparent;
+      font-family: 'Lato', sans-serif; font-weight: 700;
+      font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted); padding: 6px 18px; border-radius: 3px;
+      cursor: pointer; transition: all .2s;
+    }
+    .nav-btn:hover { color: var(--ink); border-color: var(--rule); }
+    .nav-btn.active {
+      color: var(--paper); background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    /* ── SECTIONS ─────────────────────────────────────────────── */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── HOME ─────────────────────────────────────────────────── */
+    .home-wrap {
+      max-width: 900px; margin: 0 auto;
+      padding: 64px 32px 100px;
+    }
+
+    .home-eyebrow {
+      font-size: .72rem; font-weight: 700; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--orange);
+      margin-bottom: 18px;
+      animation: slideIn .5s ease both;
+    }
+
+    .home-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: clamp(3rem, 8vw, 6rem);
+      line-height: 1; letter-spacing: -.02em;
+      color: var(--ink); margin-bottom: 6px;
+      animation: slideIn .5s .08s ease both;
+    }
+    .home-title em {
+      font-style: italic; color: var(--green);
+      display: block;
+    }
+
+    .home-rule {
+      width: 80px; height: 4px;
+      background: var(--orange); border-radius: 2px;
+      margin: 28px 0;
+      animation: slideIn .5s .16s ease both;
+    }
+
+    .home-desc {
+      max-width: 480px; font-size: 1.05rem; line-height: 1.8;
+      color: var(--ink2);
+      animation: slideIn .5s .24s ease both;
+    }
+
+    .home-actions {
+      display: flex; gap: 14px; flex-wrap: wrap;
+      margin-top: 40px;
+      animation: slideIn .5s .32s ease both;
+    }
+
+    .btn-fill {
+      background: var(--ink); color: var(--paper);
+      border: 2px solid var(--ink);
+      font-family: 'Lato', sans-serif; font-weight: 700;
+      font-size: .82rem; letter-spacing: .1em; text-transform: uppercase;
+      padding: 14px 28px; border-radius: 3px; cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-fill:hover { background: var(--orange); border-color: var(--orange); }
+
+    .btn-outline {
+      background: none; color: var(--ink);
+      border: 2px solid var(--ink);
+      font-family: 'Lato', sans-serif; font-weight: 700;
+      font-size: .82rem; letter-spacing: .1em; text-transform: uppercase;
+      padding: 14px 28px; border-radius: 3px; cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-outline:hover { background: var(--tan); }
+
+    /* Summary cards */
+    .summary-row {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 16px; margin-top: 64px;
+      animation: slideIn .5s .4s ease both;
+    }
+
+    .sum-card {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      padding: 28px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s;
+    }
+    .sum-card:hover { transform: translateY(-3px); }
+    .sum-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+    .sum-card:nth-child(1)::before { background: var(--ink); }
+    .sum-card:nth-child(2)::before { background: var(--green); }
+    .sum-card:nth-child(3)::before { background: var(--orange); }
+
+    .sum-num {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: 3.2rem;
+      line-height: 1; color: var(--ink);
+    }
+    .sum-label {
+      font-size: .72rem; font-weight: 700; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* ── ACTIVITIES ───────────────────────────────────────────── */
+    .act-wrap {
+      max-width: 860px; margin: 0 auto;
+      padding: 52px 32px 100px;
+    }
+
+    .act-header {
+      display: flex; align-items: flex-end;
+      justify-content: space-between; flex-wrap: wrap;
+      gap: 16px; margin-bottom: 36px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+    }
+
+    .act-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: 2.4rem;
+      letter-spacing: -.01em;
+    }
+
+    .filter-row { display: flex; gap: 6px; }
+    .ftab {
+      background: none; border: 2px solid var(--rule);
+      color: var(--muted); font-family: 'Lato', sans-serif;
+      font-weight: 700; font-size: .72rem; letter-spacing: .1em;
+      text-transform: uppercase; padding: 6px 16px;
+      border-radius: 3px; cursor: pointer; transition: all .2s;
+    }
+    .ftab:hover { border-color: var(--ink2); color: var(--ink2); }
+    .ftab.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+    /* Progress summary */
+    .prog-banner {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      padding: 18px 24px;
+      margin-bottom: 28px;
+      display: flex; align-items: center; gap: 20px;
+    }
+
+    .prog-text {
+      font-size: .88rem; color: var(--ink2);
+      white-space: nowrap;
+    }
+    .prog-text strong {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; color: var(--ink);
+    }
+
+    .prog-bar-outer {
+      flex: 1; height: 10px;
+      background: var(--tan);
+      border-radius: 100px;
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+    .prog-bar-inner {
+      height: 100%; border-radius: 100px;
+      background: var(--green);
+      transition: width .55s cubic-bezier(.4,0,.2,1);
+    }
+
+    .prog-pct {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700; font-size: 1.1rem;
+      white-space: nowrap;
+    }
+
+    /* Activity list */
+    .act-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .act-item {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      display: flex; align-items: center; gap: 18px;
+      padding: 18px 22px;
+      transition: transform .2s, box-shadow .2s;
+      animation: fadeSlide .35s ease both;
+      position: relative;
+    }
+    .act-item:hover {
+      transform: translateX(5px);
+      box-shadow: -5px 4px 0 var(--ink);
+    }
+    .act-item.completed {
+      background: var(--green-l);
+      border-color: var(--green);
+    }
+    .act-item.completed:hover { box-shadow: -5px 4px 0 var(--green); }
+    .act-item.hidden { display: none; }
+
+    /* Checkbox-style toggle */
+    .act-check {
+      width: 26px; height: 26px; flex-shrink: 0;
+      border: 2px solid var(--ink);
+      border-radius: 3px;
+      background: var(--paper);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .2s;
+      font-size: 1rem; color: transparent;
+    }
+    .act-item.completed .act-check {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--paper);
+    }
+
+    .act-num {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700; font-size: 1.1rem;
+      color: var(--rule); flex-shrink: 0;
+      width: 24px; text-align: right;
+    }
+
+    .act-body { flex: 1; min-width: 0; }
+    .act-name {
+      font-weight: 700; font-size: .97rem;
+      margin-bottom: 3px; transition: color .2s;
+    }
+    .act-item.completed .act-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .act-desc {
+      font-size: .82rem; color: var(--muted);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .act-badge {
+      font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; padding: 4px 12px;
+      border-radius: 2px; flex-shrink: 0;
+    }
+    .badge-pending {
+      background: var(--orange-l); color: var(--orange);
+      border: 1px solid var(--orange);
+    }
+    .badge-completed {
+      background: var(--green-l); color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    .act-toggle-btn {
+      background: none; border: 2px solid var(--rule);
+      color: var(--muted); font-family: 'Lato', sans-serif;
+      font-weight: 700; font-size: .72rem; letter-spacing: .08em;
+      text-transform: uppercase; padding: 6px 14px;
+      border-radius: 3px; cursor: pointer; flex-shrink: 0;
+      transition: all .2s;
+    }
+    .act-toggle-btn:hover { border-color: var(--green); color: var(--green); }
+    .act-item.completed .act-toggle-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+    /* ── PROGRESS PAGE ────────────────────────────────────────── */
+    .prg-wrap {
+      max-width: 800px; margin: 0 auto;
+      padding: 52px 32px 100px;
+    }
+
+    .prg-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: 2.4rem;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px; margin-bottom: 36px;
+    }
+
+    .prg-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px; margin-bottom: 36px;
+    }
+
+    .prg-stat {
+      background: var(--paper); border: 2px solid var(--ink);
+      border-radius: 4px; padding: 24px 20px;
+      animation: fadeSlide .4s ease both;
+    }
+    .prg-stat:nth-child(2) { animation-delay: .06s; }
+    .prg-stat:nth-child(3) { animation-delay: .12s; }
+    .prg-stat:nth-child(4) { animation-delay: .18s; }
+
+    .prg-stat-num {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: 2.8rem; line-height: 1;
+    }
+    .prg-stat-num.c-green  { color: var(--green); }
+    .prg-stat-num.c-orange { color: var(--orange); }
+    .prg-stat-num.c-gold   { color: var(--gold); }
+
+    .prg-stat-lbl {
+      font-size: .72rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted); margin-top: 6px;
+    }
+
+    /* Big progress bar section */
+    .prg-main-bar-wrap {
+      background: var(--paper); border: 2px solid var(--ink);
+      border-radius: 4px; padding: 28px 32px;
+      margin-bottom: 32px;
+    }
+    .prg-main-bar-label {
+      font-size: .82rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 16px;
+    }
+    .prg-main-bar-outer {
+      background: var(--tan); border-radius: 100px;
+      height: 18px; border: 2px solid var(--rule); overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .prg-main-bar-inner {
+      height: 100%; border-radius: 100px;
+      background: linear-gradient(90deg, var(--green), #52b788);
+      transition: width .6s cubic-bezier(.4,0,.2,1);
+    }
+    .prg-main-bar-summary {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; color: var(--ink2);
+    }
+    .prg-main-bar-summary span { color: var(--green); font-weight: 700; }
+
+    /* Per-activity list */
+    .prg-list-title {
+      font-size: .72rem; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .prg-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .prg-row {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--paper); border: 2px solid var(--rule);
+      border-radius: 4px; padding: 12px 18px;
+      animation: fadeSlide .3s ease both;
+    }
+    .prg-row-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .prg-row-name { flex: 1; font-size: .9rem; font-weight: 400; }
+    .prg-row-status {
+      font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; padding: 3px 12px; border-radius: 2px;
+    }
+    .prg-row-status.st-done {
+      background: var(--green-l); color: var(--green);
+      border: 1px solid var(--green);
+    }
+    .prg-row-status.st-pend {
+      background: var(--orange-l); color: var(--orange);
+      border: 1px solid var(--orange);
+    }
+
+    /* ── ANIMATIONS ───────────────────────────────────────────── */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── RESPONSIVE ───────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      nav { padding: 0 18px; }
+      .logo { font-size: 1.2rem; }
+      .nav-btn { padding: 6px 10px; font-size: .72rem; }
+      .home-wrap, .act-wrap, .prg-wrap { padding: 36px 18px 80px; }
+      .summary-row { grid-template-columns: 1fr 1fr; }
+      .act-item { flex-wrap: wrap; }
+      .act-desc { white-space: normal; }
+      .act-header { flex-direction: column; align-items: flex-start; }
+      .prog-banner { flex-direction: column; align-items: flex-start; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ──────────────────────────────────────────────── -->
+<nav>
+  <div class="logo">Learn<span class="logo-dot">·</span>Log</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="show('home',this)">Home</button>
+    <button class="nav-btn"        onclick="show('activities',this)">Activities</button>
+    <button class="nav-btn"        onclick="show('progress',this)">Progress</button>
+  </div>
+</nav>
+
+<!-- ── HOME ─────────────────────────────────────────────── -->
+<section id="home" class="section active">
+  <div class="home-wrap">
+    <p class="home-eyebrow">Hackathon · Level 1 &nbsp;—&nbsp; Student Activity Tracker</p>
+    <h1 class="home-title">
+      Track what <em>matters.</em>
+    </h1>
+    <div class="home-rule"></div>
+    <p class="home-desc">
+      A lightweight, front-end-only tracker for students to organise daily learning
+      activities, mark progress, and stay on top of every task — no backend needed.
+    </p>
+    <div class="home-actions">
+      <button class="btn-fill"    onclick="show('activities', document.querySelectorAll('.nav-btn')[1])">View Activities</button>
+      <button class="btn-outline" onclick="show('progress',   document.querySelectorAll('.nav-btn')[2])">See Progress</button>
+    </div>
+    <div class="summary-row">
+      <div class="sum-card">
+        <div class="sum-num" id="h-total">6</div>
+        <div class="sum-label">Total Activities</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-num" id="h-done" style="color:var(--green)">0</div>
+        <div class="sum-label">Completed</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-num" id="h-pct" style="color:var(--orange)">0%</div>
+        <div class="sum-label">Completion Rate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ACTIVITIES ────────────────────────────────────────── -->
+<section id="activities" class="section">
+  <div class="act-wrap">
+    <div class="act-header">
+      <h2 class="act-title">Activities</h2>
+      <div class="filter-row">
+        <button class="ftab active" onclick="filter('all',this)">All</button>
+        <button class="ftab"        onclick="filter('pending',this)">Pending</button>
+        <button class="ftab"        onclick="filter('completed',this)">Completed</button>
+      </div>
+    </div>
+
+    <div class="prog-banner">
+      <div class="prog-text" id="prog-text">
+        <strong>0</strong> out of <strong>6</strong> activities completed
+      </div>
+      <div class="prog-bar-outer">
+        <div class="prog-bar-inner" id="prog-bar" style="width:0%"></div>
+      </div>
+      <div class="prog-pct" id="prog-pct">0%</div>
+    </div>
+
+    <div class="act-list" id="act-list"></div>
+  </div>
+</section>
+
+<!-- ── PROGRESS ──────────────────────────────────────────── -->
+<section id="progress" class="section">
+  <div class="prg-wrap">
+    <h2 class="prg-title">Progress Overview</h2>
+
+    <div class="prg-stats">
+      <div class="prg-stat">
+        <div class="prg-stat-num" id="pg-total">6</div>
+        <div class="prg-stat-lbl">Total</div>
+      </div>
+      <div class="prg-stat">
+        <div class="prg-stat-num c-green" id="pg-done">0</div>
+        <div class="prg-stat-lbl">Completed</div>
+      </div>
+      <div class="prg-stat">
+        <div class="prg-stat-num c-orange" id="pg-pend">6</div>
+        <div class="prg-stat-lbl">Pending</div>
+      </div>
+      <div class="prg-stat">
+        <div class="prg-stat-num c-gold" id="pg-pct">0%</div>
+        <div class="prg-stat-lbl">Progress</div>
+      </div>
+    </div>
+
+    <div class="prg-main-bar-wrap">
+      <p class="prg-main-bar-label">Overall Completion</p>
+      <div class="prg-main-bar-outer">
+        <div class="prg-main-bar-inner" id="pg-bar" style="width:0%"></div>
+      </div>
+      <p class="prg-main-bar-summary" id="pg-summary">
+        <span>0</span> out of 6 activities completed
+      </p>
+    </div>
+
+    <p class="prg-list-title">Activity Breakdown</p>
+    <div class="prg-list" id="prg-list"></div>
+  </div>
+</section>
+
+<!-- ── JAVASCRIPT ─────────────────────────────────────────── -->
+<script>
+/* ── DATA ── */
+const activities = [
+  { id:1, icon:'📝', name:'HTML Fundamentals',    desc:'Tags, structure, semantic elements & accessibility basics.' },
+  { id:2, icon:'🎨', name:'CSS Styling',           desc:'Selectors, box model, flexbox, grid & responsive units.' },
+  { id:3, icon:'⚡', name:'JavaScript Basics',     desc:'Variables, functions, loops & DOM manipulation.' },
+  { id:4, icon:'📱', name:'Responsive Design',     desc:'Media queries, fluid grids & mobile-first approach.' },
+  { id:5, icon:'🔧', name:'Git & Version Control', desc:'Commits, branching, merging & GitHub workflow.' },
+  { id:6, icon:'🚀', name:'Project Deployment',    desc:'Deploy static sites via GitHub Pages or Netlify.' },
+];
+
+// load from localStorage
+const saved = JSON.parse(localStorage.getItem('ll_done') || '[]');
+const state = {};  // id → boolean
+activities.forEach(a => state[a.id] = saved.includes(a.id));
+
+let currentFilter = 'all';
+
+/* ── HELPERS ── */
+const done  = ()  => activities.filter(a => s
+ const total = ()  => activities.length;
+const pct   = ()  => Math.round(done() / total() * 100);
+
+function saveState() {
+  localStorage.setItem('ll_done', JSON.stringify(
+    activities.filter(a => state[a.id]).map(a => a.id)
+  ));
+}
+
+/* ── UPDATE ALL UI ── */
+function updateAll() {
+  const d = done(), t = total(), p = pct();
+
+  // Home
+  document.getElementById('h-done').textContent = d;
+  document.getElementById('h-pct').textContent  = p + '%';
+
+  // Activities banner
+  document.getElementById('prog-text').innerHTML =
+    `<strong>${d}</strong> out of <strong>${t}</strong> activities completed`;
+  document.getElementById('prog-bar').style.width = p + '%';
+  document.getElementById('prog-pct').textContent = p + '%';
+  // Progress page
+  document.getElementById('pg-done').textContent = d;
+  document.getElementById('pg-pend').textContent = t - d;
+  document.getElementById('pg-pct').textContent  = p + '%';
+  document.getElementById('pg-bar').style.width  = p + '%';
+  document.getElementById('pg-summary').innerHTML =
+    `<span>${d}</span> out of ${t} activities completed`;
+
+  renderList();
+  renderPrgList();
+}
+
+/* ── RENDER ACTIVITY LIST ── */
+function renderList() {
+  const el = document.getElementById('act-list');
+  el.innerHTML = '';
+  activities.forEach((a, i) => {
+    const isDone = state[a.id];
+    if (currentFilter === 'pending'   &&  isDone) return;
+    if (currentFilter === 'completed' && !isDone) return;
+    const row = document.createElement('div');
+    row.className = `act-item${isDone ? ' completed' : ''}`;
+    row.style.animationDelay = `${i * 0.05}s`;
+    row.innerHTML = `
+      <div class="act-check" onclick="toggle(${a.id})">${isDone ? '✓' : ''}</div>
+      <div class="act-num">${String(i+1).padStart(2,'0')}</div>
+      <div class="act-body">
+        <div class="act-name">${a.icon} ${a.name}</div>
+        <div class="act-desc">${a.desc}</div>
+      </div>
+      <div class="act-badge ${isDone ? 'badge-completed' : 'badge-pending'}">
+        ${isDone ? 'Completed' : 'Pending'}
+      </div>
+      <button class="act-toggle-btn" onclick="toggle(${a.id})">
+        ${isDone ? 'Undo' : 'Mark Done'}
+      </button>
+    `;
+    el.appendChild(row);
+  });
+}
+  / * ── RENDER PROGRESS LIST ── */
+function renderPrgList() {
+  const el = document.getElementById('prg-list');
+  el.innerHTML = '';
+  activities.forEach((a, i) => {
+    const isDone = state[a.id];
+    const row = document.createElement('div');
+    row.className = 'prg-row';
+    row.style.animationDelay = `${i * 0.04}s`;
+    row.innerHTML = `
+      <div class="prg-row-icon">${a.icon}</div>
+      <div class="prg-row-name">${a.name}</div>
+      <div class="prg-row-status ${isDone ? 'st-done' : 'st-pend'}">
+        ${isDone ? 'Completed' : 'Pending'}
+      </div>
+    `;
+    el.appendChild(row);
+  });
+}
+
+/* ── TOGGLE ── */
+function toggle(id) {
+  state[id] = !state[id];
+saveState();
+  updateAll();
+}
+  /* ── FILTER ── */
+function filter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+/* ── SECTION NAV ── */
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+/* ── INIT ── */
+updateAll();
+</script>
+</body>
+</html>
